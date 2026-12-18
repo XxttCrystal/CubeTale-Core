@@ -4,10 +4,10 @@ CubeTale 游玩 Mod 集合
 将本目录全部 JAR 复制到对应客户端实例的 mods 文件夹。
 更新已有实例时，请先移除同名 Mod 的旧版本，再复制本目录当前版本。
 
-冷启动末地窗口使用独立的 early-window JAR。
-在游戏实例的 config/fml.toml 中设置以下两项，然后重新启动客户端。
-earlyWindowControl = true
-earlyWindowProvider = "cubetale_end_margin"
+客户端请同时安装超维救援主包和 early-window JAR。默认配置首次启动直接显示星空。
+已关闭首窗或已选其他提供器时保留玩家设置。仅在自动切换前备份 config/cubetale-backups/fml.toml.original.bak。
+卸载前在模组列表选择超维救援，进入配置，恢复 NeoForge 默认启动窗口。重启生效。
+详情见 https://github.com/XxttCrystal/CubeTale/blob/main/docs/STARTUP.md
 
 发行内容包含魔法库、方块传说魔法、超维救援及启动窗口组件，
 以及 Curios、Combat Roll、Cloth Config、Player Animator、Jade、JEI、PlayerRevive 与 CreativeCore。
