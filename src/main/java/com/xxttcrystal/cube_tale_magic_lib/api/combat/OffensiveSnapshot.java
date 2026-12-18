@@ -43,6 +43,7 @@ public record OffensiveSnapshot(@Nullable UUID owner, Map<String, Double> values
         CompoundTag attributes = new CompoundTag();
         values.forEach(attributes::putDouble);
         tag.put("Attributes", attributes);
+        tag.putBoolean("ProjectileMultiplier", true);
         return tag;
     }
 
@@ -52,6 +53,8 @@ public record OffensiveSnapshot(@Nullable UUID owner, Map<String, Double> values
         for (String path : ModAttributes.all().keySet()) {
             if (isOffensive(path) && attributes.contains(path)) {
                 double value = attributes.getDouble(path);
+                // Old in-flight shots stored a flat bonus, including zero for a normal launch.
+                if (path.equals("projectile_damage_bonus") && !tag.getBoolean("ProjectileMultiplier")) value += 1;
                 if (Double.isFinite(value)) values.put(path, ModAttributes.get(path).value().sanitizeValue(value));
             }
         }

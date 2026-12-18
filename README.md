@@ -6,7 +6,13 @@ Minecraft **1.21.1** · NeoForge **21.1.264** · Java **21**
 
 为法术提供从发起、选取目标、吟唱到结算和中断的一套服务端管线。实现一个新法术时，可以复用现有的目标判定、资源消耗、冷却和多段连招。正式法术示例在 [Magic](https://github.com/XxttCrystal/CubeTale-Magic)，角色应用在 [超维救援](https://github.com/XxttCrystal/CubeTale-DimensionalRescue)。
 
-**0.1.10** · `cube_tale_magic_lib` · 工程名 `CubeTaleMagicLib` · 必需 Curios 9.5.1+1.21.1
+**0.1.11** · `cube_tale_magic_lib` · 工程名 `CubeTaleMagicLib` · 必需 Curios 9.5.1+1.21.1
+
+## 射弹与暴击
+
+`cube_tale_magic_lib:projectile_damage_bonus` 以 1 代表 100%。射弹发射时记录倍率，直接命中时乘入伤害。已经把倍率纳入技能公式的武器，应在该次攻击的快照中将倍率设为 1，避免重复增幅。`cube_tale_magic_lib:crit_damage_multiplier` 默认 1.5，暴击判定沿用原规则。
+
+旧存档中没有迁移标记的射弹基础值 0、暴伤基础值 1 会按旧默认值升级，即使曾手动设为这两个数值。其他基础值和修饰符保留。旧射弹快照中的加值会加 1 转成倍率。新存档可保留显式的 0 和 1。
 
 ## 开发入口
 
@@ -32,4 +38,4 @@ cd CubeTale/Core
 
 Windows PowerShell 中将 `./gradlew` 换成 `.\gradlew.bat`。在同一目录运行 `./gradlew -PcubeTaleSuite exportPlayableMods` 可导出包含联动的 12 个 JAR。运行 `exportMinimumMods` 可另取最低配置。
 
-单独克隆本仓库也能执行 `./gradlew :assemble`，产物为 `build/libs/cube_tale_magic_lib-0.1.10.jar`。调试指令、测试法术和自动检查分属开发源集，不打入正式包。Gradle Wrapper 的许可见 [第三方说明](THIRD_PARTY.md)。
+单独克隆本仓库也能执行 `./gradlew :assemble`，产物为 `build/libs/cube_tale_magic_lib-0.1.11.jar`。调试指令、测试法术和自动检查分属开发源集，不打入正式包。Gradle Wrapper 的许可见 [第三方说明](THIRD_PARTY.md)。

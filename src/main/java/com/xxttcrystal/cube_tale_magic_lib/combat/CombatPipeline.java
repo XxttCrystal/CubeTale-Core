@@ -126,7 +126,7 @@ public final class CombatPipeline {
         float amount = AttributeMath.amount(event.getAmount());
         // Preserve original non-damaging throws: a zero-base snowball never gains attack damage.
         if (amount > 0 && isDirectAttack(entity, source) && source.getDirectEntity() instanceof Projectile)
-            amount = AttributeMath.amount((double)amount + attributes.value("projectile_damage_bonus"));
+            amount = AttributeMath.multiply(amount, attributes.value("projectile_damage_bonus"));
         for (String scope : scopes(source))
             amount = AttributeMath.multiply(amount, attributes.value(scope + "_damage_multiplier"));
         if (frame != null && frame.eligible && amount > 0) {

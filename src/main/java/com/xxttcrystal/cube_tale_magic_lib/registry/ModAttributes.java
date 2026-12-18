@@ -35,11 +35,12 @@ public final class ModAttributes {
         }
         percent("spell_power", 1, 0, Integer.MAX_VALUE);
         for (String element : ELEMENTS) percent(element + "_power", 1, 0, Integer.MAX_VALUE);
-        for (String path : java.util.List.of("armor_penetration", "armor_toughness_penetration", "projectile_damage_bonus"))
+        for (String path : java.util.List.of("armor_penetration", "armor_toughness_penetration"))
             points(path, 0, Integer.MIN_VALUE, Integer.MAX_VALUE);
         percent("armor_penetration_ratio", 0, 0, 1);
         for (String path : java.util.List.of("projectile_velocity_multiplier", "charge_speed", "experience_multiplier",
-                "healing_efficiency", "crit_damage_multiplier")) percent(path, 1, 0, Integer.MAX_VALUE);
+                "healing_efficiency", "projectile_damage_bonus")) percent(path, 1, 0, Integer.MAX_VALUE);
+        percent("crit_damage_multiplier", 1.5, 0, Integer.MAX_VALUE);
         percent("effect_resistance", 0, Integer.MIN_VALUE, Integer.MAX_VALUE);
         percent("dodge_chance", 0, 0, 1);
         percent("crit_chance", 0, 0, 1);

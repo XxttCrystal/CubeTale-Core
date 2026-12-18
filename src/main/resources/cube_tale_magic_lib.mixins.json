@@ -15,6 +15,7 @@
     "vitality.PlayerVitalityMixin",
     "vitality.ServerPlayerVitalityMixin",
     "vitality.ServerRespawnVitalityMixin",
+    "combat.CombatDefaultsMixin",
     "combat.CombatDamageMixin",
     "combat.LivingDamageTransformMixin",
     "combat.PlayerDamageTransformMixin",

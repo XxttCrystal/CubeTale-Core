@@ -348,7 +348,7 @@ final class AttributeSmokeSuite {
             Pig target = pig();
             var source = level.damageSources().arrow(arrow, first);
             target.hurt(source, 2);
-            close(target.getHealth(), 90, "Snapshot projectile (2+3)*2");
+            close(target.getHealth(), 88, "Snapshot projectile 2*3*2");
             set(second, "physical_damage_multiplier", 3);
             set(second, "projectile_velocity_multiplier", 4);
             arrow.setOwner(second);
