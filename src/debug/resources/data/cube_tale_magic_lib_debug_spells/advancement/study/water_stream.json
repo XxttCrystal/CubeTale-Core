@@ -1,0 +1,9 @@
+{
+  "criteria": {
+    "enter_water": { "trigger": "minecraft:enter_block", "conditions": { "block": "minecraft:water" } },
+    "cast_fire_bolt_3": {
+      "trigger": "cube_tale_magic_lib:cast_spell",
+      "conditions": { "spell": "cube_tale_magic_lib_debug_spells:fire_bolt", "count": 3 }
+    }
+  }
+}

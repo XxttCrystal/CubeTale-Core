@@ -1,0 +1,14 @@
+{
+  "resource_mode": "mana",
+  "decision_interval": 5,
+  "perception_range": 24,
+  "behaviors": [
+    {"id":"cube_tale_magic_lib_debug_spells:self_heal","category":"self_heal","spell":"cube_tale_magic_lib_debug_spells:entity_heal","target":"self","priority":80,"condition":{"type":"cube_tale_magic_lib:health","max":0.5}},
+    {"id":"cube_tale_magic_lib_debug_spells:buff","category":"buff","spell":"cube_tale_magic_lib_debug_spells:entity_buff","target":"self","priority":20,"condition":{"type":"cube_tale_magic_lib:effect","effect":"minecraft:speed","present":false}},
+    {"id":"cube_tale_magic_lib_debug_spells:ally_heal","category":"ally_heal","spell":"cube_tale_magic_lib_debug_spells:entity_heal","target":"lowest_health_ally","priority":60,"condition":{"type":"cube_tale_magic_lib:health","subject":"target","max":0.5}},
+    {"id":"cube_tale_magic_lib_debug_spells:attack","category":"attack","spell":"cube_tale_magic_lib_debug_spells:entity_attack","target":"current_target","priority":10,"level":3,"interruptible":true},
+    {"id":"cube_tale_magic_lib_debug_spells:defense","category":"defense","spell":"cube_tale_magic_lib_debug_spells:entity_defend","target":"self","priority":90,"can_interrupt":true,"condition":{"type":"cube_tale_magic_lib:all","conditions":[{"type":"cube_tale_magic_lib:recent_event","event":"cube_tale_magic_lib:hurt","within_ticks":20},{"type":"cube_tale_magic_lib:effect","effect":"minecraft:resistance","present":false}]}},
+    {"id":"cube_tale_magic_lib_debug_spells:movement","category":"rapid_movement","spell":"cube_tale_magic_lib_debug_spells:entity_step","target":"approach_position","priority":15,"condition":{"type":"cube_tale_magic_lib:distance","min":8,"max":24}},
+    {"id":"cube_tale_magic_lib_debug_spells:dodge","category":"dodge","spell":"cube_tale_magic_lib_debug_spells:entity_step","target":"safe_dodge_position","priority":100,"can_interrupt":true,"condition":{"type":"cube_tale_magic_lib:recent_event","event":"cube_tale_magic_lib:projectile_threat","within_ticks":4}}
+  ]
+}

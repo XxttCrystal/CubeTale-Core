@@ -1,0 +1,279 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "cube_tale_magic_lib:block/observatory_side",
+    "side": "cube_tale_magic_lib:block/observatory_side",
+    "top": "cube_tale_magic_lib:block/observatory_top",
+    "tube": "cube_tale_magic_lib:block/observatory_tube",
+    "objective": "cube_tale_magic_lib:block/observatory_objective",
+    "eyepiece": "cube_tale_magic_lib:block/observatory_eyepiece",
+    "ring": "cube_tale_magic_lib:block/observatory_ring"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        2,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            13,
+            16,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            13,
+            16,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            13,
+            16,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            13,
+            16,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            2,
+            0,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            2,
+            0,
+            14,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            2,
+            0,
+            14,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            2,
+            0,
+            14,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        8,
+        7
+      ],
+      "to": [
+        9,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tube"
+        },
+        "south": {
+          "texture": "#tube"
+        },
+        "east": {
+          "texture": "#tube"
+        },
+        "west": {
+          "texture": "#tube"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        12,
+        2
+      ],
+      "to": [
+        10,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#objective"
+        },
+        "south": {
+          "texture": "#eyepiece"
+        },
+        "east": {
+          "texture": "#tube",
+          "uv": [
+            2,
+            6,
+            14,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#tube",
+          "uv": [
+            2,
+            6,
+            14,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#tube",
+          "uv": [
+            6,
+            2,
+            10,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#tube",
+          "uv": [
+            6,
+            2,
+            10,
+            14
+          ]
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [
+          8,
+          14,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        2,
+        8,
+        8
+      ],
+      "to": [
+        14,
+        20,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ring",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#ring",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        8,
+        2
+      ],
+      "to": [
+        8,
+        20,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#ring",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#ring",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

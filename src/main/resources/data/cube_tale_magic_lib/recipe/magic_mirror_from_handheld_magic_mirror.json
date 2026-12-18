@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cube_tale_magic_lib:handheld_magic_mirror"
+    }
+  ],
+  "result": {
+    "id": "cube_tale_magic_lib:magic_mirror",
+    "count": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "spell": "cube_tale_magic_lib_debug_spells:water_stream",
+  "page": "cube_tale_magic_lib_debug_spells:elements",
+  "x": 1,
+  "y": 2,
+  "parents": ["cube_tale_magic_lib_debug_spells:fire_bolt"],
+  "requirement": "cube_tale_magic_lib_debug_spells:study/water_stream",
+  "reveal_cost": { "items": [{ "id": "minecraft:amethyst_shard", "count": 4 }], "experience_levels": 3 }
+}

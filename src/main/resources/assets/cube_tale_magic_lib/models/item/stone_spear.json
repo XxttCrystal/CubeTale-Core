@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "cube_tale_magic_lib:item/spear_in_hand",
+    "textures": {
+      "layer0": "cube_tale_magic_lib:item/stone_spear_in_hand"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "cube_tale_magic_lib:item/stone_spear"
+      }
+    },
+    "ground": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "cube_tale_magic_lib:item/stone_spear"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "cube_tale_magic_lib:item/stone_spear"
+      }
+    }
+  }
+}

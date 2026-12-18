@@ -1,0 +1,64 @@
+{
+  "item.spear.attack": {
+    "sounds": [
+      "cube_tale_magic_lib:item/spear/attack1",
+      "cube_tale_magic_lib:item/spear/attack2",
+      "cube_tale_magic_lib:item/spear/attack3"
+    ],
+    "subtitle": "subtitles.item.spear.attack"
+  },
+  "item.spear.hit": {
+    "sounds": [
+      "cube_tale_magic_lib:item/spear/hit1",
+      "cube_tale_magic_lib:item/spear/hit2",
+      "cube_tale_magic_lib:item/spear/hit3"
+    ],
+    "subtitle": "subtitles.item.spear.hit"
+  },
+  "item.spear.lunge_1": {
+    "sounds": [
+      "cube_tale_magic_lib:item/spear/lunge1"
+    ],
+    "subtitle": "subtitles.item.spear.lunge"
+  },
+  "item.spear.lunge_2": {
+    "sounds": [
+      "cube_tale_magic_lib:item/spear/lunge2"
+    ],
+    "subtitle": "subtitles.item.spear.lunge"
+  },
+  "item.spear.lunge_3": {
+    "sounds": [
+      "cube_tale_magic_lib:item/spear/lunge3"
+    ],
+    "subtitle": "subtitles.item.spear.lunge"
+  },
+  "item.spear.use": {
+    "sounds": [
+      "cube_tale_magic_lib:item/spear/use"
+    ],
+    "subtitle": "subtitles.item.spear.use"
+  },
+  "item.spear_wood.attack": {
+    "sounds": [
+      "cube_tale_magic_lib:item/spear/wood/attack1",
+      "cube_tale_magic_lib:item/spear/wood/attack2",
+      "cube_tale_magic_lib:item/spear/wood/attack3"
+    ],
+    "subtitle": "subtitles.item.spear_wood.attack"
+  },
+  "item.spear_wood.hit": {
+    "sounds": [
+      "cube_tale_magic_lib:item/spear/wood/hit1",
+      "cube_tale_magic_lib:item/spear/wood/hit2",
+      "cube_tale_magic_lib:item/spear/wood/hit3"
+    ],
+    "subtitle": "subtitles.item.spear_wood.hit"
+  },
+  "item.spear_wood.use": {
+    "sounds": [
+      "cube_tale_magic_lib:item/spear/wood/use"
+    ],
+    "subtitle": "subtitles.item.spear_wood.use"
+  }
+}

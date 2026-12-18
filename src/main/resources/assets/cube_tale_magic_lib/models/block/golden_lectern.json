@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/lectern",
+  "textures": {
+    "particle": "cube_tale_magic_lib:block/golden_lectern_sides",
+    "bottom": "minecraft:block/gold_block",
+    "base": "cube_tale_magic_lib:block/golden_lectern_base",
+    "front": "cube_tale_magic_lib:block/golden_lectern_front",
+    "sides": "cube_tale_magic_lib:block/golden_lectern_sides",
+    "top": "cube_tale_magic_lib:block/golden_lectern_top"
+  }
+}

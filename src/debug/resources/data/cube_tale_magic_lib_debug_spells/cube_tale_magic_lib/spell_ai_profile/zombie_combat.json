@@ -1,0 +1,70 @@
+{
+  "combat": {},
+  "behaviors": [
+    {
+      "id": "cube_tale_magic_lib_debug_spells:melee",
+      "action": {
+        "type": "cube_tale_magic_lib:melee"
+      },
+      "priority": 5,
+      "min_distance": 0,
+      "max_distance": 3
+    },
+    {
+      "id": "cube_tale_magic_lib_debug_spells:bow",
+      "action": {
+        "type": "cube_tale_magic_lib:ranged_item",
+        "handler": "cube_tale_magic_lib:bow",
+        "cooldown_ticks": 35
+      },
+      "min_distance": 3,
+      "max_distance": 16
+    },
+    {
+      "id": "cube_tale_magic_lib_debug_spells:crossbow",
+      "action": {
+        "type": "cube_tale_magic_lib:ranged_item",
+        "handler": "cube_tale_magic_lib:crossbow",
+        "cooldown_ticks": 35
+      },
+      "min_distance": 3,
+      "max_distance": 16
+    },
+    {
+      "id": "cube_tale_magic_lib_debug_spells:trident",
+      "action": {
+        "type": "cube_tale_magic_lib:ranged_item",
+        "handler": "cube_tale_magic_lib:trident",
+        "cooldown_ticks": 35
+      },
+      "min_distance": 3,
+      "max_distance": 16
+    },
+    {
+      "id": "cube_tale_magic_lib_debug_spells:splash_potion",
+      "action": {
+        "type": "cube_tale_magic_lib:ranged_item",
+        "handler": "cube_tale_magic_lib:splash_potion",
+        "cooldown_ticks": 35
+      },
+      "min_distance": 3,
+      "max_distance": 8
+    },
+    {
+      "id": "cube_tale_magic_lib_debug_spells:snowball",
+      "action": {
+        "type": "cube_tale_magic_lib:ranged_item",
+        "handler": "cube_tale_magic_lib:snowball",
+        "cooldown_ticks": 35
+      },
+      "min_distance": 3,
+      "max_distance": 16
+    },
+    {
+      "id": "cube_tale_magic_lib_debug_spells:spell",
+      "spell": "cube_tale_magic_lib_debug_spells:entity_attack",
+      "min_distance": 3,
+      "max_distance": 12
+    }
+  ]
+}

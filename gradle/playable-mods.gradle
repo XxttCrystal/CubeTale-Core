@@ -1,0 +1,79 @@
+import java.util.jar.JarFile
+
+class PlayableModFileName {
+    static String fromJar(File file) {
+        new JarFile(file).withCloseable { jar ->
+            def entry = jar.getJarEntry('META-INF/neoforge.mods.toml') ?: jar.getJarEntry('META-INF/mods.toml')
+            if (entry == null) {
+                throw new GradleException("Missing Mod metadata in ${file.name}")
+            }
+            def metadata = jar.getInputStream(entry).withCloseable { it.getText('UTF-8') }
+            def section = metadata =~ /(?ms)^\s*\[\[mods\]\][\t ]*(?:#[^\r\n]*)?\r?$(.*?)(?=^\s*\[|\z)/
+            if (!section.find()) {
+                throw new GradleException("Missing Mod declaration in ${file.name}")
+            }
+            def mod = section.group(1)
+            def identifier = mod =~ /(?m)^\s*modId\s*=\s*["']([^"']+)["']/
+            def versionField = mod =~ /(?m)^\s*version\s*=\s*["']([^"']+)["']/
+            if (!identifier.find() || !versionField.find()) {
+                throw new GradleException("Missing Mod identifier or version in ${file.name}")
+            }
+            def version = versionField.group(1)
+            if (version == '${file.jarVersion}') {
+                version = jar.manifest?.mainAttributes?.getValue('Implementation-Version')
+            }
+            if (!(identifier.group(1) ==~ /[a-z][a-z0-9_]*/) || !(version ==~ /[0-9][A-Za-z0-9.+_-]*/)) {
+                throw new GradleException("Unreadable Mod identifier or version in ${file.name}")
+            }
+            "${identifier.group(1)}-${version}.jar".toString()
+        }
+    }
+}
+
+def playableConfiguration = configurations.create('playableModDependencies') {
+    canBeConsumed = false
+    canBeResolved = true
+    extendsFrom configurations.runtimeOnly
+}
+
+def exportMods = tasks.register('exportPlayableMods', Sync) {
+    group = 'distribution'
+    description = 'Builds and synchronizes all playable mods and integrations to Core/build/mods_all_needed.'
+    into rootProject.layout.buildDirectory.dir('mods_all_needed')
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    outputs.upToDateWhen { false }
+    from(tasks.named('jar'))
+    from(playableConfiguration) {
+        eachFile { details -> details.name = PlayableModFileName.fromJar(details.file) }
+    }
+    from(rootProject.file('gradle/playable-mods-readme.txt')) {
+        rename { 'README.txt' }
+        expand(minecraftVersion: minecraft_version, neoVersion: neo_version)
+    }
+}
+
+tasks.register('exportMinimumMods', Sync) {
+    group = 'distribution'
+    description = 'Collects the three CubeTale mods and four required dependencies.'
+    dependsOn exportMods
+    from(exportMods.map { it.destinationDir }) {
+        include 'cube_tale_magic_lib-*.jar', 'cube_magic_content-*.jar', 'cube_tale_dimensional_rescue-*.jar',
+                'curios-*.jar', 'cloth_config-*.jar', 'playeranimator-*.jar', 'combat_roll-*.jar'
+        exclude '*-early-window.jar', '*-sources.jar'
+    }
+    into rootProject.layout.buildDirectory.dir('mods_minimum')
+    doLast {
+        if (destinationDir.listFiles().length != 7) throw new GradleException('Expected seven JARs in mods_minimum')
+    }
+}
+subprojects { modProject ->
+    modProject.afterEvaluate {
+        playableConfiguration.dependencies.addAll(modProject.configurations.runtimeOnly.allDependencies)
+        exportMods.configure {
+            from(modProject.tasks.named('jar'))
+            if (modProject.path == ':rescue') {
+                from(modProject.tasks.named('earlyWindowJar'))
+            }
+        }
+    }
+}

@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cube_tale_magic_lib:item/spell_codex/arcane"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cube_tale_magic_lib:element": 1
+      },
+      "model": "cube_tale_magic_lib:item/spell_codex_metal"
+    },
+    {
+      "predicate": {
+        "cube_tale_magic_lib:element": 2
+      },
+      "model": "cube_tale_magic_lib:item/spell_codex_wood"
+    },
+    {
+      "predicate": {
+        "cube_tale_magic_lib:element": 3
+      },
+      "model": "cube_tale_magic_lib:item/spell_codex_water"
+    },
+    {
+      "predicate": {
+        "cube_tale_magic_lib:element": 4
+      },
+      "model": "cube_tale_magic_lib:item/spell_codex_fire"
+    },
+    {
+      "predicate": {
+        "cube_tale_magic_lib:element": 5
+      },
+      "model": "cube_tale_magic_lib:item/spell_codex_earth"
+    },
+    {
+      "predicate": {
+        "cube_tale_magic_lib:element": 6
+      },
+      "model": "cube_tale_magic_lib:item/spell_codex_wind"
+    },
+    {
+      "predicate": {
+        "cube_tale_magic_lib:element": 7
+      },
+      "model": "cube_tale_magic_lib:item/spell_codex_lightning"
+    },
+    {
+      "predicate": {
+        "cube_tale_magic_lib:element": 8
+      },
+      "model": "cube_tale_magic_lib:item/spell_codex_light"
+    },
+    {
+      "predicate": {
+        "cube_tale_magic_lib:element": 9
+      },
+      "model": "cube_tale_magic_lib:item/spell_codex_dark"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "anvil_cost": 2,
+  "description": {
+    "translate": "enchantment.cube_tale_magic_lib.lunge"
+  },
+  "effects": {
+    "cube_tale_magic_lib:post_piercing_attack": [
+      {
+        "effect": {
+          "type": "minecraft:all_of",
+          "effects": [
+            {
+              "type": "minecraft:damage_item",
+              "amount": 1
+            },
+            {
+              "type": "cube_tale_magic_lib:apply_exhaustion",
+              "amount": {
+                "type": "minecraft:linear",
+                "base": 4,
+                "per_level_above_first": 4
+              }
+            },
+            {
+              "type": "cube_tale_magic_lib:apply_impulse",
+              "coordinate_scale": [
+                1,
+                0,
+                1
+              ],
+              "direction": [
+                0,
+                0,
+                1
+              ],
+              "magnitude": {
+                "type": "minecraft:linear",
+                "base": 0.458,
+                "per_level_above_first": 0.458
+              }
+            },
+            {
+              "type": "cube_tale_magic_lib:level_sound",
+              "pitch": 1,
+              "sound": [
+                "cube_tale_magic_lib:item.spear.lunge_1",
+                "cube_tale_magic_lib:item.spear.lunge_2",
+                "cube_tale_magic_lib:item.spear.lunge_3"
+              ],
+              "volume": 1
+            }
+          ]
+        },
+        "requirements": {
+          "condition": "minecraft:all_of",
+          "terms": [
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "condition": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "vehicle": {}
+                }
+              }
+            },
+            {
+              "condition": "cube_tale_magic_lib:not_gliding_or_in_water"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 8
+  },
+  "max_level": 3,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 8
+  },
+  "slots": [
+    "hand"
+  ],
+  "supported_items": "#cube_tale_magic_lib:enchantable/lunge",
+  "weight": 5
+}

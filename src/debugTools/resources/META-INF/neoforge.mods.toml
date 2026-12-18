@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "cube_tale_magic_lib_debug_tools"
+version = "0.0.0"
+displayName = "CubeTale Debug Tools"
+description = "Development-only /ctml debug commands and DEV screen marker. Never distribute."
+
+[[dependencies.cube_tale_magic_lib_debug_tools]]
+modId = "cube_tale_magic_lib_debug_spells"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

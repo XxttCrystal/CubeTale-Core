@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:mob_effect/slowness",
+      "sprite": "cube_tale_magic_lib:extreme_slowness"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cube_tale_magic_lib:block/creative_spell_study_end",
+    "side": "cube_tale_magic_lib:block/creative_spell_study_side"
+  }
+}

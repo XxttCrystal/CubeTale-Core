@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "cast_fire_bolt_10": {
+      "trigger": "cube_tale_magic_lib:cast_spell",
+      "conditions": { "spell": "cube_tale_magic_lib_debug_spells:fire_bolt", "count": 10 }
+    },
+    "struck_by_lightning": {
+      "trigger": "minecraft:lightning_strike",
+      "conditions": {}
+    }
+  },
+  "requirements": [["cast_fire_bolt_10"], ["struck_by_lightning"]]
+}

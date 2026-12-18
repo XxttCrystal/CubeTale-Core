@@ -1,0 +1,6 @@
+{
+  "criteria": {
+    "cast_any_50": { "trigger": "cube_tale_magic_lib:cast_spell", "conditions": { "count": 50 } },
+    "enter_end": { "trigger": "minecraft:changed_dimension", "conditions": { "to": "minecraft:the_end" } }
+  }
+}

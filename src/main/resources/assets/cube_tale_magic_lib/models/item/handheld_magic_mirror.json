@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "cube_tale_magic_lib:item/magic_mirror"
+  }
+}

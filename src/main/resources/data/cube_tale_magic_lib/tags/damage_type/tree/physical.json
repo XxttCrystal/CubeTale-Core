@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:arrow",
+    "minecraft:bad_respawn_point",
+    "minecraft:cactus",
+    "minecraft:cramming",
+    "minecraft:explosion",
+    "minecraft:fall",
+    "minecraft:falling_anvil",
+    "minecraft:falling_block",
+    "minecraft:falling_stalactite",
+    "minecraft:fireworks",
+    "minecraft:fly_into_wall",
+    "minecraft:generic",
+    "minecraft:in_wall",
+    "minecraft:mob_attack",
+    "minecraft:mob_attack_no_aggro",
+    "minecraft:mob_projectile",
+    "minecraft:player_attack",
+    "minecraft:player_explosion",
+    "minecraft:sonic_boom",
+    "minecraft:spit",
+    "minecraft:stalagmite",
+    "minecraft:sting",
+    "minecraft:sweet_berry_bush",
+    "minecraft:thrown",
+    "minecraft:trident",
+    "cube_tale_magic_lib:physical"
+  ]
+}

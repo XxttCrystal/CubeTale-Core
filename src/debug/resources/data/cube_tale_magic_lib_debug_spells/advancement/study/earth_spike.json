@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "learned_thunder": { "trigger": "cube_tale_magic_lib:learn_spell", "conditions": { "spell": "cube_tale_magic_lib_debug_spells:thunder_strike" } },
+    "learned_water": { "trigger": "cube_tale_magic_lib:learn_spell", "conditions": { "spell": "cube_tale_magic_lib_debug_spells:water_stream" } },
+    "mine_deepslate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:cobbled_deepslate" }] }
+    }
+  }
+}

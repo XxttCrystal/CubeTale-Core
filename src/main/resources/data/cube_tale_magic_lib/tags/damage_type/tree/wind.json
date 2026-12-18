@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wind_charge",
+    "cube_tale_magic_lib:wind"
+  ]
+}

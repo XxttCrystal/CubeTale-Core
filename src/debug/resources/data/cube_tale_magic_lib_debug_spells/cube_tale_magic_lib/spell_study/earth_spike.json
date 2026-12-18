@@ -1,0 +1,9 @@
+{
+  "spell": "cube_tale_magic_lib_debug_spells:earth_spike",
+  "page": "cube_tale_magic_lib_debug_spells:elements",
+  "x": 2,
+  "y": 1,
+  "parents": ["cube_tale_magic_lib_debug_spells:thunder_strike", "cube_tale_magic_lib_debug_spells:water_stream"],
+  "requirement": "cube_tale_magic_lib_debug_spells:study/earth_spike",
+  "reveal_cost": { "mana": 50 }
+}

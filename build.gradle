@@ -1,0 +1,373 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group_id
+
+// Override ModDevGradle's default group after each mod has registered its runs.
+allprojects { modProject ->
+    tasks.withType(Jar).configureEach {
+        from(rootProject.file('LICENSE')) { into 'META-INF' }
+    }
+    modProject.afterEvaluate {
+        modProject.tasks.names.findAll { it.startsWith('run') && it.contains('Smoke') }.each { taskName ->
+            modProject.tasks.named(taskName) {
+                group = 'runSmokeTest'
+            }
+        }
+    }
+}
+
+// Reuse this workspace's ignored download cache; clean checkouts use the official repositories.
+def workspaceCache = repositories.maven {
+    name = 'WorkspaceDownloadCache'
+    url = uri('.local/maven')
+}
+repositories.remove(workspaceCache)
+repositories.addFirst(workspaceCache)
+
+repositories {
+    // Curios (accessory slots), official Maven of its author: https://maven.theillusivec4.top/
+    maven {
+        name = 'Curios'
+        url = uri('https://maven.theillusivec4.top/')
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
+}
+
+dependencies {
+    // Curios is a required runtime dependency; the API is compiled against, the full mod is loaded in dev runs.
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+}
+
+apply from: rootProject.file('gradle/integration-mods.gradle')
+if (findProject(':rescue') != null) {
+    apply from: rootProject.file('gradle/playable-mods.gradle')
+}
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache/**'
+    exclude '**/*.bbmodel'
+}
+
+// Development debug environment: `debug` holds the debug mods (test spells, debug wand, /ctml commands);
+// `smokeTest` holds the automated smoke controllers and builds on the debug mods.
+// Neither source set is part of release JARs or of the ordinary client/server/data runs.
+sourceSets {
+    debug {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+    debugTools {
+        compileClasspath += sourceSets.main.output + sourceSets.debug.output
+        runtimeClasspath += sourceSets.main.output + sourceSets.debug.output
+    }
+    smokeTest {
+        compileClasspath += sourceSets.main.output + sourceSets.debug.output
+        runtimeClasspath += sourceSets.main.output + sourceSets.debug.output
+        // Package-private geometry checks must not create a split package in the running smoke mod.
+        java.exclude 'com/xxttcrystal/cube_tale_magic_lib/api/spell/**'
+    }
+    geometryTest {
+        java.srcDir 'src/smokeTest/java'
+        java.include 'com/xxttcrystal/cube_tale_magic_lib/api/spell/**'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations.debugImplementation.extendsFrom configurations.implementation
+configurations.debugToolsImplementation.extendsFrom configurations.implementation
+configurations.smokeTestImplementation.extendsFrom configurations.implementation
+configurations.geometryTestImplementation.extendsFrom configurations.implementation
+// Runtime-only dependencies (Curios, Jade and JEI) must also be present in debug and smoke runs.
+configurations.debugRuntimeOnly.extendsFrom configurations.runtimeOnly
+configurations.debugToolsRuntimeOnly.extendsFrom configurations.runtimeOnly
+configurations.smokeTestRuntimeOnly.extendsFrom configurations.runtimeOnly
+configurations.debugCompileOnly.extendsFrom configurations.compileOnly
+configurations.debugToolsCompileOnly.extendsFrom configurations.compileOnly
+configurations.smokeTestCompileOnly.extendsFrom configurations.compileOnly
+configurations.geometryTestCompileOnly.extendsFrom configurations.compileOnly
+
+def mirrorLayoutOnly = providers.gradleProperty('mirrorLayoutOnly').map { it.toBoolean() }.getOrElse(false)
+def learningRunDir = mirrorLayoutOnly ? 'runs/mirror-layout' : 'runs/learning-smoke'
+if (mirrorLayoutOnly) {
+    dependencies { smokeTestRuntimeOnly project(':content') }
+}
+
+tasks.register('installBaneSmokeStructure', Copy) {
+    from 'src/smokeTest/structures/bane_arena.snbt'
+    into 'runs/bane-smoke/gameteststructures'
+}
+
+neoForge {
+    version = project.neo_version
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        cube_tale_magic_lib_debug {
+            sourceSet sourceSets.debug
+        }
+        cube_tale_magic_lib_debug_tools_set {
+            sourceSet sourceSets.debugTools
+        }
+        cube_tale_magic_lib_smoke {
+            sourceSet sourceSets.smokeTest
+        }
+    }
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources').absolutePath,
+                    '--existing', file('src/main/resources').absolutePath
+        }
+        debugClient {
+            client()
+            sourceSet = sourceSets.debugTools
+            gameDirectory = file('runs/debug-client')
+        }
+        debugServer {
+            server()
+            sourceSet = sourceSets.debugTools
+            gameDirectory = file('runs/debug-server')
+            programArgument '--nogui'
+        }
+        damageSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/damage-smoke')
+        }
+        damageNumberSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/damage-numbers')
+            systemProperty 'ctml.damageNumberSmoke', 'true'
+        }
+        spellSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/spell-smoke')
+            systemProperty 'ctml.spellSmoke', 'true'
+        }
+        chantCancelSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/chant-cancel-smoke')
+            systemProperty 'ctml.chantCancelSmoke', 'true'
+        }
+        entityAiSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/entity-ai-smoke')
+            systemProperty 'ctml.entityAiSmoke', 'true'
+            systemProperty 'ctml.entityAiSmokePart', providers.gradleProperty('entityAiPart').getOrElse('runtime')
+        }
+        spellChargeSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/spell-charges')
+            systemProperty 'ctml.spellSmoke', 'true'
+            systemProperty 'ctml.spellChargesOnly', 'true'
+        }
+        codexSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/codex-smoke')
+            systemProperty 'ctml.codexSmoke', 'true'
+        }
+        learningSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file(learningRunDir)
+            systemProperty 'ctml.mirrorLayoutOnly', mirrorLayoutOnly.toString()
+            systemProperty 'ctml.learningSmoke', 'true'
+        }
+        handheldStudySmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/handheld-study-smoke')
+            systemProperty 'ctml.handheldStudySmoke', 'true'
+        }
+        manaSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/mana-smoke')
+            systemProperty 'ctml.manaSmoke', 'true'
+        }
+        indicatorSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/indicator-smoke')
+            systemProperty 'ctml.indicatorSmoke', 'true'
+        }
+        jadeTooltipSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/jade-tooltip-smoke')
+            systemProperty 'ctml.jadeTooltipSmoke', 'true'
+        }
+        baneSmokeServer {
+            server()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/bane-smoke')
+            systemProperty 'neoforge.gameTestServer', 'true'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'cube_tale_magic_lib_smoke'
+            programArgument '--nogui'
+            taskBefore tasks.named('installBaneSmokeStructure')
+        }
+        attributeSmokeServer {
+            server()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/attribute-server')
+            programArgument '--nogui'
+        }
+        attributeSmokeRemoteClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/attribute-remote-client')
+            systemProperty 'ctml.remoteSmoke', 'true'
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+            def main = project.neoForge.mods.getByName(project.mod_id)
+            def debug = project.neoForge.mods.getByName('cube_tale_magic_lib_debug')
+            def tools = project.neoForge.mods.getByName('cube_tale_magic_lib_debug_tools_set')
+            def smoke = project.neoForge.mods.getByName('cube_tale_magic_lib_smoke')
+            loadedMods = name == 'jadeTooltipSmokeClient' ? [main, debug, smoke]
+                    : name in ['debugClient', 'debugServer'] ? [main, debug, tools]
+                    : name.toLowerCase().contains('smoke') ? [main, debug, tools, smoke]
+                    : [main]
+        }
+    }
+}
+neoForge.addModdingDependenciesTo(sourceSets.debug)
+neoForge.addModdingDependenciesTo(sourceSets.debugTools)
+neoForge.addModdingDependenciesTo(sourceSets.smokeTest)
+neoForge.addModdingDependenciesTo(sourceSets.geometryTest)
+
+tasks.named('runEntityAiSmokeClient').configure {
+    def part = providers.gradleProperty('entityAiPart').getOrElse('runtime')
+    def reportFile = file("runs/entity-ai-smoke/entity-ai-${part}-report.json")
+    doFirst { reportFile.delete() }
+    doLast {
+        if (!reportFile.isFile()) throw new GradleException("Missing focused smoke report: ${reportFile}")
+        def report = new groovy.json.JsonSlurper().parse(reportFile)
+        if (report.status != 'passed') throw new GradleException("Focused smoke failed: ${reportFile}")
+        logger.lifecycle("Entity AI ${part} smoke passed: ${report.checks.size()} checks")
+    }
+}
+
+def damageSmokeReport = layout.projectDirectory.file('runs/damage-smoke/damage-smoke-report.json').asFile
+tasks.named('runDamageSmokeClient').configure {
+    doFirst {
+        damageSmokeReport.delete()
+    }
+    doLast {
+        if (!damageSmokeReport.isFile()) {
+            throw new GradleException('Damage smoke client did not produce its report.')
+        }
+        def report = new groovy.json.JsonSlurper().parse(damageSmokeReport)
+        if (report.status != 'passed') {
+            throw new GradleException("Damage smoke failed; inspect ${damageSmokeReport}")
+        }
+        logger.lifecycle("Damage smoke passed: ${report.checks.size()} checks")
+    }
+}
+
+[
+        runCodexSmokeClient: 'runs/codex-smoke/codex-smoke-report.json',
+        runLearningSmokeClient: "${learningRunDir}/learning-smoke-report.json",
+        runHandheldStudySmokeClient: 'runs/handheld-study-smoke/handheld-study-smoke-report.json',
+        runSpellSmokeClient: 'runs/spell-smoke/spell-smoke-report.json',
+        runChantCancelSmokeClient: 'runs/chant-cancel-smoke/chant-cancel-smoke-report.json',
+        runSpellChargeSmokeClient: 'runs/spell-charges/spell-smoke-report.json',
+        runManaSmokeClient: 'runs/mana-smoke/mana-smoke-report.json',
+        runIndicatorSmokeClient: 'runs/indicator-smoke/indicator-smoke-report.json',
+        runJadeTooltipSmokeClient: 'runs/jade-tooltip-smoke/jade-tooltip-smoke-report.json',
+        runDamageNumberSmokeClient: 'runs/damage-numbers/damage-number-smoke-report.json',
+        runAttributeSmokeServer: 'runs/attribute-server/attribute-server-report.json',
+        runAttributeSmokeRemoteClient: 'runs/attribute-remote-client/attribute-remote-report.json'
+].each { taskName, reportPath ->
+    def attributeReport = layout.projectDirectory.file(reportPath).asFile
+    tasks.named(taskName).configure {
+        doFirst { attributeReport.delete() }
+        doLast {
+            if (!attributeReport.isFile()) throw new GradleException("Missing smoke report: ${attributeReport}")
+            def report = new groovy.json.JsonSlurper().parse(attributeReport)
+            if (report.status != 'passed') throw new GradleException("Smoke failed: ${attributeReport}")
+            logger.lifecycle("Smoke passed: ${report.checks.size()} checks")
+        }
+    }
+}
+
+tasks.named('runIndicatorSmokeClient').configure {
+    // The isolated instance must begin with a fresh client preference to test the first-run default.
+    def preferenceFile = file('runs/indicator-smoke/config/cube_tale_magic_lib-spell-client.toml')
+    doFirst { preferenceFile.delete() }
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def propertiesToExpand = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            curios_version_range   : curios_version_range
+    ]
+    inputs.properties propertiesToExpand
+    expand propertiesToExpand
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+// Focused geometry and actual vertex submission; does not launch a client or a world.
+tasks.register('checkPixelLightningGeometry', JavaExec) {
+    dependsOn tasks.named('compileSmokeTestJava')
+    classpath = sourceSets.smokeTest.runtimeClasspath
+    mainClass = 'com.xxttcrystal.cube_tale_magic_lib.smoke.PixelLightningGeometryCheck'
+}
+
+// Focused straight-line body collision and swept damage corridor; no client or world is started.
+tasks.register('checkSpellMovementGeometry', JavaExec) {
+    dependsOn tasks.named('compileGeometryTestJava')
+    classpath = sourceSets.geometryTest.runtimeClasspath
+    mainClass = 'com.xxttcrystal.cube_tale_magic_lib.api.spell.SpellMovementGeometryCheck'
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:dragon_breath",
+    "minecraft:indirect_magic",
+    "minecraft:magic",
+    "minecraft:thorns",
+    "minecraft:wither",
+    "minecraft:wither_skull",
+    "neoforge:poison",
+    "cube_tale_magic_lib:magic"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "values": [
+    "cube_tale_magic_lib:creative_spell_study",
+    "cube_tale_magic_lib:golden_lectern",
+    "cube_tale_magic_lib:magic_mirror",
+    "cube_tale_magic_lib:observatory",
+    "minecraft:lectern",
+    "minecraft:enchanting_table",
+    "minecraft:crafting_table",
+    "minecraft:anvil",
+    "minecraft:chipped_anvil",
+    "minecraft:damaged_anvil",
+    "minecraft:cartography_table",
+    "minecraft:loom",
+    "minecraft:stonecutter",
+    "minecraft:grindstone",
+    "minecraft:smithing_table",
+    "minecraft:respawn_anchor",
+    "minecraft:note_block",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:daylight_detector",
+    "minecraft:cake"
+  ]
+}

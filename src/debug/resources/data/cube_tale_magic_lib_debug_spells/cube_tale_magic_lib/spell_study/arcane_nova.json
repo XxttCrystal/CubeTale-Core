@@ -1,0 +1,9 @@
+{
+  "spell": "cube_tale_magic_lib_debug_spells:arcane_nova",
+  "page": "cube_tale_magic_lib_debug_spells:advanced",
+  "x": 0,
+  "y": 0,
+  "parents": ["cube_tale_magic_lib_debug_spells:earth_spike"],
+  "requirement": "cube_tale_magic_lib_debug_spells:study/arcane_nova",
+  "reveal_cost": { "items": [{ "id": "minecraft:ender_eye", "count": 1 }], "experience_levels": 5, "mana": 80 }
+}

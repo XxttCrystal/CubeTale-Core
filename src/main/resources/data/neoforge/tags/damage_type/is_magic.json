@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "cube_tale_magic_lib:magic",
+    "cube_tale_magic_lib:metal",
+    "cube_tale_magic_lib:wood",
+    "cube_tale_magic_lib:water",
+    "cube_tale_magic_lib:fire",
+    "cube_tale_magic_lib:earth",
+    "cube_tale_magic_lib:wind",
+    "cube_tale_magic_lib:lightning",
+    "cube_tale_magic_lib:light",
+    "cube_tale_magic_lib:dark"
+  ]
+}

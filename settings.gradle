@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories { gradlePluginPortal() }
+}
+
+rootProject.name = 'CubeTaleMagicLib'
+
+// The CubeTale collection keeps its three repositories side by side.
+if (providers.gradleProperty('cubeTaleSuite').isPresent()) {
+    [content: 'Magic', rescue: 'DimensionalRescue'].each { id, folder ->
+        File dir = file("../${folder}")
+        if (!new File(dir, 'build.gradle').isFile()) {
+            throw new GradleException("Missing ${folder}. Run git submodule update --init --recursive in CubeTale.")
+        }
+        include id
+        project(":${id}").projectDir = dir
+    }
+}

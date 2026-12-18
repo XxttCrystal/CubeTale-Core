@@ -1,0 +1,47 @@
+// Shared optional integration dependencies for the library and content projects.
+// Jade vitals and JEI spell compatibility live in the core library; both mods remain optional.
+repositories {
+    maven {
+        name = 'PlayerReviveModrinth'
+        url = uri('https://api.modrinth.com/maven')
+        content { includeModule 'maven.modrinth', 'ABIMzABM'; includeModule 'maven.modrinth', 'OsZiaDHq' }
+    }
+    maven {
+        name = 'JadeModrinth'
+        url = uri('https://api.modrinth.com/maven')
+        content { includeModule 'maven.modrinth', 'jade' }
+    }
+    maven {
+        name = 'CombatRollModrinth'
+        url = uri('https://api.modrinth.com/maven')
+        content { includeModule 'maven.modrinth', 'wGKYL7st'; includeModule 'maven.modrinth', '9s6osm5g'; includeModule 'maven.modrinth', 'gedNE4y2' }
+    }
+    maven {
+        name = 'JEI'
+        url = uri('https://maven.blamejared.com/')
+        content { includeGroup 'mezz.jei' }
+    }
+}
+
+dependencies {
+    // PlayerRevive 2.1.3 and CreativeCore 2.13.58, the NeoForge 1.21.1 releases.
+    compileOnly('maven.modrinth:ABIMzABM:WkALsK2l') { transitive = false }
+    compileOnly('maven.modrinth:OsZiaDHq:7vkRUaIC') { transitive = false }
+    runtimeOnly('maven.modrinth:ABIMzABM:WkALsK2l') { transitive = false }
+    runtimeOnly('maven.modrinth:OsZiaDHq:7vkRUaIC') { transitive = false }
+    // Fixed Modrinth version IDs for Minecraft 1.21.1 NeoForge. Kept out of our release jars.
+    compileOnly('maven.modrinth:wGKYL7st:FT7t1n1a') { transitive = false }
+    runtimeOnly('maven.modrinth:wGKYL7st:FT7t1n1a') { transitive = false }
+    runtimeOnly('maven.modrinth:9s6osm5g:izKINKFg') { transitive = false }
+    runtimeOnly('maven.modrinth:gedNE4y2:HJZB6bmA') { transitive = false }
+
+    // Jade's documented Modrinth publication provides the full JAR, with its public API inside.
+    compileOnly("maven.modrinth:jade:${jade_version}") { transitive = false }
+    compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}") { transitive = false }
+    compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}") { transitive = false }
+
+    // Dev runs load both full mods; neither is embedded in our release JARs.
+    runtimeOnly("maven.modrinth:jade:${jade_version}") { transitive = false }
+    // JEI's full NeoForge JAR already includes common/lib/gui and API classes.
+    runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
+}

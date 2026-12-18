@@ -1,0 +1,9 @@
+{
+  "spell": "cube_tale_magic_lib_debug_spells:thunder_strike",
+  "page": "cube_tale_magic_lib_debug_spells:elements",
+  "x": 1,
+  "y": 0,
+  "parents": ["cube_tale_magic_lib_debug_spells:fire_bolt"],
+  "requirement": "cube_tale_magic_lib_debug_spells:study/thunder_strike",
+  "reveal_cost": { "experience_levels": 2 }
+}

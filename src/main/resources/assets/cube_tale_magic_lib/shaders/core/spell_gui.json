@@ -1,0 +1,13 @@
+{
+    "vertex": "cube_tale_magic_lib:spell_gui",
+    "fragment": "cube_tale_magic_lib:spell_gui",
+    "samplers": [{ "name": "Sampler0" }],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "GuiTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "GuiMode", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "GuiParam", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "GuiRect", "type": "float", "count": 4, "values": [ 8.0, 8.0, 2.0, 3.0 ] }
+    ]
+}
