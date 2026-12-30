@@ -37,11 +37,11 @@ final class AttributeSmokeSuite {
     }
 
     void run() {
-        recorder.test("attributes_70_definitions_69_own_all_living", () -> {
+        recorder.test("attributes_72_definitions_71_own_all_living", () -> {
             require(ModAttributes.all().size() == 72, "Attribute count");
             long own = ModAttributes.all().values().stream().filter(a -> a.unwrapKey().orElseThrow()
                     .location().getNamespace().equals("cube_tale_magic_lib")).count();
-            require(own == 70, "Own registrations: " + own);
+            require(own == 71, "Own registrations: " + own);
             Pig pig = pig();
             for (var holder : ModAttributes.all().values()) {
                 require(pig.getAttribute(holder) != null, "Missing pig attribute " + holder);

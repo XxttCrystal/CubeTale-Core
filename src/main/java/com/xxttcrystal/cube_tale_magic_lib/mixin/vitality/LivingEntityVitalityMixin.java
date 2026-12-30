@@ -10,6 +10,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -29,6 +31,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityVitalityMixin implements VitalityAccess {
     @Shadow @Final private static EntityDataAccessor<Float> DATA_HEALTH_ID;
     @Shadow protected boolean dead;
+    @Shadow private DamageSource lastDamageSource;
+    @Shadow private long lastDamageStamp;
+    @Shadow protected Player lastHurtByPlayer;
+    @Shadow protected int lastHurtByPlayerTime;
     @Shadow protected abstract void internalSetAbsorptionAmount(float amount);
     @Unique private boolean ctml$loadingVitality;
 
@@ -44,6 +50,23 @@ public abstract class LivingEntityVitalityMixin implements VitalityAccess {
     public abstract boolean ctml$tryTotem(DamageSource source);
 
     @Override public boolean ctml$isActuallyDead() { return this.dead; }
+
+    /** Keep vanilla death messages, kill credit and player loot without broadcasting a hit. */
+    @Override public void ctml$recordHealthLoss(DamageSource source) {
+        LivingEntity target = (LivingEntity) (Object) this;
+        lastDamageSource = source;
+        lastDamageStamp = target.level().getGameTime();
+        if (source.getEntity() instanceof LivingEntity attacker) {
+            target.setLastHurtByMob(attacker);
+            if (attacker instanceof TamableAnimal pet && pet.isTame() && pet.getOwner() instanceof Player owner) {
+                attacker = owner;
+            }
+            if (attacker instanceof Player player) {
+                lastHurtByPlayer = player;
+                lastHurtByPlayerTime = 100;
+            }
+        }
+    }
 
     @Inject(method = "setHealth", at = @At("HEAD"), cancellable = true)
     private void ctml$directHealth(float health, CallbackInfo ci) {

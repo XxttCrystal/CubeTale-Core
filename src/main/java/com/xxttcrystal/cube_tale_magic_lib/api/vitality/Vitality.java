@@ -8,6 +8,7 @@ import com.xxttcrystal.cube_tale_magic_lib.vitality.VitalityState;
 import com.xxttcrystal.cube_tale_magic_lib.vitality.VitalityRecoveryPayload;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.jetbrains.annotations.Nullable;
 
-/** Public logical-health queries. Healing integrations should call the normal LivingEntity.heal method. */
+/** Public logical-health queries. Use healFrom for sourced heals and LivingEntity.heal for anonymous recovery. */
 public final class Vitality {
     private Vitality() {}
 
@@ -42,7 +43,7 @@ public final class Vitality {
         return isCritical(entity) ? Math.max(0, getCriticalCapacity(entity) - state(entity).debt()) : 0;
     }
 
-    /** Called only at the vanilla actual HP subtraction, after absorption and all damage events. */
+    /** Write the proposed red health. Critical debt is applied here, including for direct bleeding ticks. */
     public static void applyDamageHealth(LivingEntity entity, float proposedHealth, DamageSource source) {
         applyDamageHealth(entity, proposedHealth, source, null);
     }
@@ -54,7 +55,7 @@ public final class Vitality {
         VitalityState before = state(entity);
         double next = before.critical() ? (double) proposedHealth - before.debt() : proposedHealth;
         double previous = getLogicalHealth(entity);
-        if (replacePlayerHealth(entity, next)) {
+        if (replacePlayerHealth(entity, next, source)) {
             if (settlement != null) settlement.setNewDamage((float) Math.max(0, previous - getLogicalHealth(entity)));
             return;
         }
@@ -106,10 +107,31 @@ public final class Vitality {
 
     /** Receives the already-cancelable/modified NeoForge healing event amount exactly once. */
     public static void applyHealing(LivingEntity entity, float eventAmount) {
+        applyHealing(entity, eventAmount, null);
+    }
+
+    /** Preserve NeoForge cancellation and use exactly the settlement used by LivingEntity.heal. */
+    public static void healFrom(@Nullable Entity healer, LivingEntity target, float amount) {
+        if (healer == null) {
+            target.heal(amount);
+            return;
+        }
+        applyHealing(target, net.neoforged.neoforge.event.EventHooks.onLivingHeal(target, amount), healer);
+    }
+
+    private static void applyHealing(LivingEntity entity, float eventAmount, @Nullable Entity healer) {
         if (!(eventAmount > 0) || entity.level().isClientSide || !entity.isAlive()) return;
         double amount = finiteProduct(eventAmount, ModAttributes.value(entity, "healing_efficiency"));
         if (!(amount > 0)) return;
-        if (replacePlayerHealth(entity, getLogicalHealth(entity) + amount)) return;
+        double before = getLogicalHealth(entity);
+        float maximum = entity.getMaxHealth();
+        if (replacePlayerHealth(entity, before + amount)) return;
+        settleHealing(entity, amount);
+        if (healer != null)
+            NeoForge.EVENT_BUS.post(new AttributedHealEvent(healer, entity, before, maximum, getLogicalHealth(entity)));
+    }
+
+    private static void settleHealing(LivingEntity entity, double amount) {
         VitalityState state = state(entity);
         boolean recovering = state.critical();
         if (state.critical()) {
@@ -189,8 +211,12 @@ public final class Vitality {
     }
 
     private static boolean replacePlayerHealth(LivingEntity entity, double proposed) {
+        return replacePlayerHealth(entity, proposed, null);
+    }
+
+    private static boolean replacePlayerHealth(LivingEntity entity, double proposed, @Nullable DamageSource source) {
         if (!(entity instanceof ServerPlayer player) || ((VitalityAccess) entity).ctml$isActuallyDead()) return false;
-        var event = NeoForge.EVENT_BUS.post(new PlayerHealthChangeEvent(player, proposed));
+        var event = NeoForge.EVENT_BUS.post(new PlayerHealthChangeEvent(player, proposed, source));
         if (Float.isNaN(event.replacement())) return false;
         VitalityState before = state(entity);
         rawHealth(entity, event.replacement());

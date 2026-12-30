@@ -7,6 +7,9 @@ import net.minecraft.core.particles.SimpleParticleType;
 import com.xxttcrystal.cube_tale_magic_lib.api.combat.OffensiveSnapshot;
 import com.xxttcrystal.cube_tale_magic_lib.api.damage.DamageBranch;
 import com.xxttcrystal.cube_tale_magic_lib.api.damage.DamageHelper;
+import com.xxttcrystal.cube_tale_magic_lib.api.vitality.Vitality;
+import com.xxttcrystal.cube_tale_magic_lib.combat.CombatRollProtection;
+import com.xxttcrystal.cube_tale_magic_lib.vitality.VitalityAccess;
 import com.xxttcrystal.cube_tale_magic_lib.registry.DamageBranches;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
@@ -20,6 +23,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
@@ -35,7 +39,7 @@ public final class BleedingEffect extends MobEffect {
     public static final DeferredHolder<MobEffect, BleedingEffect> EFFECT = EFFECTS.register("bleeding", BleedingEffect::new);
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLOOD_DROP = PARTICLES.register("blood_drop", () -> new SimpleParticleType(false));
     private static final int PERIOD = 20;
-    // Identify only this pulse during nested hurt callbacks, not unrelated true damage.
+    // Only this pulse, including health and death callbacks, counts as bleeding.
     private static final ThreadLocal<DamageSource> PULSE = new ThreadLocal<>();
     private static final Codec<OffensiveSnapshot> SNAPSHOT = CompoundTag.CODEC.xmap(OffensiveSnapshot::load, OffensiveSnapshot::save);
     private static final Codec<State> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -99,12 +103,31 @@ public final class BleedingEffect extends MobEffect {
         DamageSource previous = PULSE.get();
         PULSE.set(source);
         try {
-            target.hurt(source, amplifier + 1.0F);
+            drainHealth(target, source, amplifier + 1.0F);
         } finally {
             if (previous == null) PULSE.remove();
             else PULSE.set(previous);
         }
         return true;
+    }
+
+    private static void drainHealth(LivingEntity target, DamageSource source, float amount) {
+        VitalityAccess access = (VitalityAccess) target;
+        if (!target.isAlive() || target.isInvulnerableTo(source) || access.ctml$hasSpawnProtection()) return;
+        if (target instanceof Player player && (player.getAbilities().invulnerable
+                || CombatRollProtection.remaining(player) > 0
+                || source.getEntity() instanceof Player attacker && !player.canHarmPlayer(attacker))) return;
+
+        // Do not enter hurt: a bleed tick must not absorb, move the target or interrupt a cast.
+        double before = Vitality.getLogicalHealth(target);
+        Vitality.applyDamageHealth(target, target.getHealth() - amount, source);
+        if (Vitality.getLogicalHealth(target) < before || target.isDeadOrDying()) {
+            target.getCombatTracker().recordDamage(source, amount);
+            access.ctml$recordHealthLoss(source);
+        }
+        if (target.isDeadOrDying() && !access.ctml$isActuallyDead() && !access.ctml$tryTotem(source)) {
+            target.die(source);
+        }
     }
 
     public static boolean isBleedingDamage(DamageSource source) { return source != null && source == PULSE.get(); }

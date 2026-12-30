@@ -7,5 +7,7 @@ public interface VitalityAccess {
     void ctml$setRawHealth(float health);
     void ctml$setRawAbsorption(float absorption);
     boolean ctml$tryTotem(DamageSource source);
+    void ctml$recordHealthLoss(DamageSource source);
     boolean ctml$isActuallyDead();
+    default boolean ctml$hasSpawnProtection() { return false; }
 }

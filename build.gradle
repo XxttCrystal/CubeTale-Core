@@ -76,6 +76,8 @@ sourceSets {
         runtimeClasspath += sourceSets.main.output + sourceSets.debug.output
     }
     smokeTest {
+        java.srcDir rootProject.file('gradle/smoke/java')
+        resources.srcDir rootProject.file('gradle/smoke/resources')
         compileClasspath += sourceSets.main.output + sourceSets.debug.output
         runtimeClasspath += sourceSets.main.output + sourceSets.debug.output
         // Package-private geometry checks must not create a split package in the running smoke mod.

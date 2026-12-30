@@ -2,6 +2,14 @@ package com.xxttcrystal.cube_tale_magic_lib.smoke;
 
 import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
+import com.xxttcrystal.cube_tale_magic_lib.api.combat.OffensiveSnapshot;
+import com.xxttcrystal.cube_tale_magic_lib.api.spell.CastSource;
+import com.xxttcrystal.cube_tale_magic_lib.api.spell.SpellCaster;
+import com.xxttcrystal.cube_tale_magic_lib.api.spell.SpellTarget;
+import com.xxttcrystal.cube_tale_magic_lib.api.vitality.Vitality;
+import com.xxttcrystal.cube_tale_magic_lib.debug.DebugSpells;
+import com.xxttcrystal.cube_tale_magic_lib.effect.BleedingEffect;
+import com.xxttcrystal.cube_tale_magic_lib.registry.ModAttributes;
 import com.xxttcrystal.cube_tale_magic_lib.api.damage.DamageBranch;
 import com.xxttcrystal.cube_tale_magic_lib.api.damage.DamageClassification;
 import com.xxttcrystal.cube_tale_magic_lib.api.damage.DamageHelper;
@@ -376,16 +384,88 @@ public final class DamageSmokeMod {
             Pig victim = pig(level, player);
             armor(victim, true);
             absorption(victim);
-            var snapshot = com.xxttcrystal.cube_tale_magic_lib.api.combat.OffensiveSnapshot.capture(player);
-            com.xxttcrystal.cube_tale_magic_lib.effect.BleedingEffect.apply(victim, player, snapshot, 60);
+            victim.getAttribute(ModAttributes.get("dodge_chance")).setBaseValue(1);
+            victim.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 4));
+            float before = victim.getHealth();
+            BleedingEffect.apply(victim, player, OffensiveSnapshot.capture(player), 60);
             for (int i = 0; i < 19; i++) victim.tick();
-            close(victim.getAbsorptionAmount(), 8, "Premature pulse");
+            close(victim.getHealth(), before, "Premature pulse");
+            victim.invulnerableTime = 18;
             victim.tick();
-            close(victim.getAbsorptionAmount(), 7, "First pulse");
+            close(victim.getHealth(), before - 1, "First pulse");
+            close(victim.getAbsorptionAmount(), 8, "Bleed consumed absorption");
             var source = victim.getLastDamageSource();
             require(source != null && source.is(ModDamageTypes.TRUE) && source.getEntity() == player, "Lost pulse attribution");
             for (int i = 0; i < 20; i++) victim.tick();
-            close(victim.getAbsorptionAmount(), 6, "Second pulse");
+            close(victim.getHealth(), before - 2, "Second pulse");
+            close(victim.getAbsorptionAmount(), 8, "Second pulse consumed absorption");
+        });
+        test("bleed_preserves_motion_frames_and_chant_only", () -> {
+            Pig caster = pig(level, player);
+            Pig target = pig(level, player);
+            target.moveTo(caster.getX() + 3, caster.getY(), caster.getZ());
+            require(SpellCaster.cast(caster, DebugSpells.THUNDER, CastSource.MOB,
+                    SpellTarget.EntityTarget.of(target)).succeeded(), "Chant did not start");
+            var chant = SpellCaster.activeCast(caster).orElseThrow();
+            BleedingEffect.apply(caster, player, OffensiveSnapshot.capture(player), 60);
+            for (var motion : List.of(Vec3.ZERO, new Vec3(0.24, -0.12, 0.08))) {
+                caster.setOnGround(true);
+                caster.setDeltaMovement(motion);
+                caster.hurtMarked = false;
+                int frames = caster.invulnerableTime = motion == Vec3.ZERO ? 17 : 0;
+                float before = caster.getHealth();
+                bleedPulse(caster, 0);
+                close(caster.getHealth(), before - 1, "Direct drain");
+                require(caster.getDeltaMovement().equals(motion) && !caster.hurtMarked, "Knockback");
+                require(caster.invulnerableTime == frames && caster.hurtTime == 0, "Changed hurt state");
+                require(SpellCaster.activeCast(caster).orElseThrow() == chant, "Chant replaced");
+            }
+            require(caster.hurt(caster.damageSources().generic(), 1) && !SpellCaster.isCasting(caster),
+                    "Ordinary damage should still interrupt");
+        });
+        test("bleed_preserves_player_chant_and_absorption", () -> {
+            player.setGameMode(GameType.SURVIVAL);
+            Pig attacker = pig(level, player);
+            float before = player.getHealth();
+            try {
+                absorption(player);
+                BleedingEffect.apply(player, attacker, OffensiveSnapshot.capture(attacker), 60);
+                require(SpellCaster.cast(player, DebugSpells.THUNDER, CastSource.COMMAND,
+                        SpellTarget.EntityTarget.of(attacker)).succeeded(), "Player chant did not start");
+                var chant = SpellCaster.activeCast(player).orElseThrow();
+                var motion = player.getDeltaMovement();
+                bleedPulse(player, 0);
+                close(player.getHealth(), before - 1, "Player health drain");
+                close(player.getAbsorptionAmount(), 8, "Player absorption changed");
+                require(player.getDeltaMovement().equals(motion), "Player knockback");
+                require(SpellCaster.activeCast(player).orElseThrow() == chant, "Player chant replaced");
+            } finally {
+                SpellCaster.cancel(player);
+                player.removeEffect(BleedingEffect.EFFECT);
+                player.removeEffect(MobEffects.ABSORPTION);
+                player.setHealth(before);
+            }
+        });
+        test("bleed_respects_immunity_totem_and_critical_debt", () -> {
+            Pig victim = pig(level, player);
+            victim.setInvulnerable(true);
+            victim.setHealth(1);
+            bleedPulse(victim, 1);
+            close(victim.getHealth(), 1, "Invulnerable target");
+            victim.setInvulnerable(false);
+            victim.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+            bleedPulse(victim, 1);
+            require(victim.isAlive() && victim.getMainHandItem().isEmpty(), "Totem did not save victim");
+            Pig reserve = pig(level, player);
+            reserve.getAttribute(ModAttributes.get("critical_health")).setBaseValue(4);
+            reserve.setHealth(1);
+            BleedingEffect.apply(reserve, player, OffensiveSnapshot.capture(player), 100);
+            bleedPulse(reserve, 1);
+            require(Vitality.isCritical(reserve) && Vitality.getLogicalHealth(reserve) == -1, "First debt");
+            bleedPulse(reserve, 1);
+            require(Vitality.getLogicalHealth(reserve) == -3, "Existing debt lost");
+            bleedPulse(reserve, 0);
+            require(!reserve.isAlive() && reserve.getKillCredit() == player, "Lethal bleed attribution");
         });
         test("physical_type_with_true_branch_still_mitigates", () -> {
             Pig pig = pig(level, player);
@@ -419,6 +499,7 @@ public final class DamageSmokeMod {
             player.setGameMode(GameType.CREATIVE);
             float before = player.getHealth();
             require(!DamageHelper.hurt(player, ModDamageTypes.TRUE, 8), "Creative player was hurt");
+            bleedPulse(player, 0);
             close(player.getHealth(), before, "Creative player health changed");
             player.setGameMode(GameType.SURVIVAL);
         });
@@ -507,6 +588,10 @@ public final class DamageSmokeMod {
             close(before - player.getHealth(), 8, "True shield hit health loss");
             require(player.getMainHandItem().getDamageValue() == durability, "True damaged shield durability");
         });
+    }
+
+    private static void bleedPulse(LivingEntity target, int amplifier) {
+        for (int tick = 0; tick < 20; tick++) BleedingEffect.EFFECT.get().applyEffectTick(target, amplifier);
     }
 
     private Pig pig(ServerLevel level, ServerPlayer player) {

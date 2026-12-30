@@ -6,7 +6,11 @@ Minecraft **1.21.1** · NeoForge **21.1.264** · Java **21**
 
 为法术提供从发起、选取目标、吟唱到结算和中断的一套服务端管线。实现一个新法术时，可以复用现有的目标判定、资源消耗、冷却和多段连招。正式法术示例在 [Magic](https://github.com/XxttCrystal/CubeTale-Magic)，角色应用在 [超维救援](https://github.com/XxttCrystal/CubeTale-DimensionalRescue)。
 
-**0.1.11** · `cube_tale_magic_lib` · 工程名 `CubeTaleMagicLib` · 必需 Curios 9.5.1+1.21.1
+**0.1.13** · `cube_tale_magic_lib` · 工程名 `CubeTaleMagicLib` · 必需 Curios 9.5.1+1.21.1
+
+## 治疗来源与流血
+
+通过 `Vitality.healFrom` 记录治疗者与目标。正数治疗即使遇到满血目标也会触发 [AttributedHealEvent](src/main/java/com/xxttcrystal/cube_tale_magic_lib/api/vitality/AttributedHealEvent.java)，事件中的前后生命值不含黄心。流血每秒直接扣除与等级相同的生命值，保留来源与救命机制，不消耗黄心、不击退、不中断吟唱。
 
 ## 射弹与暴击
 
@@ -38,4 +42,4 @@ cd CubeTale/Core
 
 Windows PowerShell 中将 `./gradlew` 换成 `.\gradlew.bat`。在同一目录运行 `./gradlew -PcubeTaleSuite exportPlayableMods` 可导出包含联动的 12 个 JAR。运行 `exportMinimumMods` 可另取最低配置。
 
-单独克隆本仓库也能执行 `./gradlew :assemble`，产物为 `build/libs/cube_tale_magic_lib-0.1.11.jar`。调试指令、测试法术和自动检查分属开发源集，不打入正式包。Gradle Wrapper 的许可见 [第三方说明](THIRD_PARTY.md)。
+单独克隆本仓库也能执行 `./gradlew :assemble`，产物为 `build/libs/cube_tale_magic_lib-0.1.13.jar`。调试指令、测试法术和自动检查分属开发源集，不打入正式包。Gradle Wrapper 的许可见 [第三方说明](THIRD_PARTY.md)。
