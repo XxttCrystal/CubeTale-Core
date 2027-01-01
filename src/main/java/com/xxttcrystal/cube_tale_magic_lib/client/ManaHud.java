@@ -59,23 +59,34 @@ public final class ManaHud {
         double current = Mana.get(player);
         float ratio = (float) Mth.clamp(current / max, 0, 1);
         float time = (System.nanoTime() % 3_600_000_000_000L) / 1.0e9f;
-        int x = graphics.guiWidth() - FRAME_W - MARGIN;
-        int y = (graphics.guiHeight() - FRAME_H) / 2;
-
-        graphics.blitSprite(FRAME, x, y, FRAME_W, FRAME_H);
-        int filled = Math.round(FILL_H * ratio);
-        if (filled > 0 && shader != null) drawFill(graphics, x + 3, y + 3 + FILL_H - filled, filled, ratio, time);
-
-        int fillTop = y + 3 + FILL_H - filled;
-        updateShards(current, max, x + 3, fillTop);
-        drawShards(graphics, y + 3 + FILL_H);
-
-        String text = String.valueOf((long) Math.floor(current));
-        int tw = minecraft.font.width(text);
-        graphics.drawString(minecraft.font, text, x + FRAME_W / 2 - tw / 2, y + FRAME_H + 3, textColor(ratio, time), true);
+        var meter = drawMeter(graphics, 0, ratio, ratio, time, shader,
+                (long)Math.floor(current), textColor(ratio,time));
+        updateShards(current, max, meter.x()+3, meter.fillTop());
+        drawShards(graphics, meter.y()+3+FILL_H);
     }
 
-    private static void drawFill(GuiGraphics graphics, int x, int y, int height, float ratio, float time) {
+    public record Meter(int x, int y, int fillTop) {}
+
+    /** Right-aligned resource columns share the sprite, pixel grid, fill uniforms and label baseline.
+     * Coverage may temporarily exceed the current ratio while a client shader dissolves spent pixels. */
+    public static Meter drawMeter(GuiGraphics graphics, int column, float ratio, float coverage, float time,
+                                  ShaderInstance material, long value, int textColor) {
+        int x = graphics.guiWidth() - FRAME_W - MARGIN - column*24;
+        int y = (graphics.guiHeight() - FRAME_H) / 2;
+        int height = Math.round(FILL_H * Mth.clamp(coverage,ratio,1));
+        int bottom = y+3+FILL_H;
+        graphics.blitSprite(FRAME, x, y, FRAME_W, FRAME_H);
+        if (height>0 && material!=null) {
+            graphics.flush();
+            drawFill(graphics,x+3,bottom-height,height,ratio,time,material);
+        }
+        var font=Minecraft.getInstance().font;
+        String text=Long.toString(value);
+        graphics.drawString(font,text,x+FRAME_W/2-font.width(text)/2,y+FRAME_H+3,textColor,true);
+        return new Meter(x,y,bottom-Math.round(FILL_H*ratio));
+    }
+
+    private static void drawFill(GuiGraphics graphics, int x, int y, int height, float ratio, float time, ShaderInstance shader) {
         float v0 = 1 - height / (float) FILL_H;
         shader.safeGetUniform("ManaTime").set(time);
         shader.safeGetUniform("ManaFill").set(ratio);
