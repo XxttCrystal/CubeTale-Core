@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -51,6 +52,21 @@ public final class SpellMovement {
         Vec3 start = caster.position();
         if (maxDistance == 0 || unit.equals(Vec3.ZERO)) return new Path(start, start, false);
         return sweep(caster, unit, maxDistance, null);
+    }
+
+    /** Shortens an already resolved sweep at the first blocking entity, using the same body and clearance. */
+    public static Path stopBeforeEntities(LivingEntity caster, Path path, Predicate<Entity> blocks) {
+        double distance = path.distance();
+        if (distance <= CONTACT_EPSILON) return path;
+        Vec3 delta = path.end().subtract(path.start());
+        Vec3 unit = delta.scale(1 / distance);
+        AABB body = caster.getBoundingBox().move(path.start().subtract(caster.position()));
+        double clear = distance;
+        for (var other : caster.level().getEntities(caster, body.expandTowards(delta), blocks)) {
+            clear = firstHit(body, unit, clear, other.getBoundingBox());
+        }
+        if (clear >= distance) return path;
+        return new Path(path.start(), path.start().add(unit.scale(Math.max(0, clear - STOP_CLEARANCE))), true);
     }
 
     public static Path traceStanding(LivingEntity caster, Vec3 direction, double maxDistance) {

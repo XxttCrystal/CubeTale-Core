@@ -3,13 +3,15 @@ package com.xxttcrystal.cube_tale_magic_lib.api.spell;
 import com.xxttcrystal.cube_tale_magic_lib.api.combat.CombatActions;
 import com.xxttcrystal.cube_tale_magic_lib.api.combat.ProjectileCombat;
 import com.xxttcrystal.cube_tale_magic_lib.api.damage.DamageTransformEvent;
+import com.xxttcrystal.cube_tale_magic_lib.api.damage.DamageTransformEvent.SecondaryDamage;
 import com.xxttcrystal.cube_tale_magic_lib.api.spell.projectile.SpellProjectile;
+import java.util.List;
 import java.util.Objects;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.Event;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -28,15 +30,14 @@ public final class SpellDamage {
 
     private static final class CombinedHit {
         final LivingEntity target;
-        final DamageSource primary, secondary;
-        final float extra;
+        final DamageSource primary;
+        final List<SecondaryDamage> components;
         final boolean onHitOnly;
         boolean attached;
-        CombinedHit(LivingEntity target, DamageSource primary, DamageSource secondary, float extra, boolean onHitOnly) {
+        CombinedHit(LivingEntity target, DamageSource primary, List<SecondaryDamage> components, boolean onHitOnly) {
             this.target = target;
             this.primary = primary;
-            this.secondary = secondary;
-            this.extra = extra;
+            this.components = List.copyOf(components);
             this.onHitOnly = onHitOnly;
         }
     }
@@ -46,9 +47,10 @@ public final class SpellDamage {
         if (hit != null && !hit.attached && event.getEntity() == hit.target
                 && event.getOriginalSource() == hit.primary) {
             hit.attached = true;
-            if (hit.extra > 0) {
-                if (hit.onHitOnly) event.addOnHitDamage(hit.secondary, hit.extra);
-                else event.addSecondaryDamage(hit.secondary, hit.extra);
+            for (var component : hit.components) {
+                if (component.amount() <= 0) continue;
+                if (hit.onHitOnly) event.addOnHitDamage(component.source(), component.amount());
+                else event.addSecondaryDamage(component.source(), component.amount());
             }
         }
     }
@@ -73,24 +75,35 @@ public final class SpellDamage {
      */
     public static boolean hurt(LivingEntity target, DamageSource primary, float amount,
                                 DamageSource secondary, float extra) {
-        return combined(target, primary, amount, secondary, extra, false);
+        return combined(target, primary, amount, List.of(new SecondaryDamage(secondary, extra)),
+                Invulnerability.IGNORE_AND_GRANT, false);
     }
 
     public static boolean hurtWithOnHitDamage(LivingEntity target, DamageSource primary, float amount,
                                                DamageSource secondary, float extra) {
-        return combined(target, primary, amount, secondary, extra, true);
+        return combined(target, primary, amount, List.of(new SecondaryDamage(secondary, extra)),
+                Invulnerability.IGNORE_AND_GRANT, true);
+    }
+
+    /**
+     * One simultaneous hit. Under RESPECT every component faces the pre-hit cooldown and threshold.
+     * DamageTransforms merges the protection earned by the whole hit before the next attack.
+     */
+    public static boolean hurt(LivingEntity target, DamageSource primary, float amount,
+                               List<SecondaryDamage> components, Invulnerability policy) {
+        return combined(target, primary, amount, components, policy, false);
     }
 
     private static boolean combined(LivingEntity target, DamageSource primary, float amount,
-                                    DamageSource secondary, float extra, boolean onHitOnly) {
+                                    List<SecondaryDamage> components, Invulnerability policy, boolean onHitOnly) {
         Objects.requireNonNull(target, "target");
         Objects.requireNonNull(primary, "primary");
-        Objects.requireNonNull(secondary, "secondary");
-        if (!Float.isFinite(extra) || extra < 0) throw new IllegalArgumentException("secondary damage must be finite and nonnegative");
+        Objects.requireNonNull(policy, "policy");
+        if (components.isEmpty()) return hurt(target, primary, amount, policy);
         CombinedHit previous = COMBINED_HIT.get();
-        COMBINED_HIT.set(new CombinedHit(target, primary, secondary, extra, onHitOnly));
+        COMBINED_HIT.set(new CombinedHit(target, primary, components, onHitOnly));
         try {
-            return hurt(target, primary, amount);
+            return hurt(target, primary, amount, policy);
         } finally {
             if (previous == null) COMBINED_HIT.remove(); else COMBINED_HIT.set(previous);
         }

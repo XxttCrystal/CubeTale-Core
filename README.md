@@ -6,7 +6,13 @@ Minecraft **1.21.1** · NeoForge **21.1.264** · Java **21**
 
 为法术提供从发起、选取目标、吟唱到结算和中断的一套服务端管线。实现一个新法术时，可以复用现有的目标判定、资源消耗、冷却和多段连招。正式法术示例在 [Magic](https://github.com/XxttCrystal/CubeTale-Magic)，角色应用在 [超维救援](https://github.com/XxttCrystal/CubeTale-DimensionalRescue)。
 
-**0.1.13** · `cube_tale_magic_lib` · 工程名 `CubeTaleMagicLib` · 必需 Curios 9.5.1+1.21.1
+**0.1.14** · `cube_tale_magic_lib` · 工程名 `CubeTaleMagicLib` · 必需 Curios 9.5.1+1.21.1
+
+## 星轨与绯印
+
+在创造模式的「装备」分页可取用星轨法套、星轨战法、绯印法套和绯印战法。每套含头饰、胸甲、护腿和靴子，可混穿。法套四件共增加 160 最大魔力和 16% 基础法术强度，战法四件共增加 112 最大魔力和 10% 基础法术强度。穿上这四款头饰时，渲染器只在绘制当前玩家时隐藏皮肤的帽子层，卸下后沿用原有皮肤设置。
+
+使用 `SpellDamage.hurt` 组合一次出手的多个伤害时，可显式传入 `Invulnerability.RESPECT`。所有分量分别对照出手前的受击保护，结算后合并获得的保护。`SpellMovement.stopBeforeEntities` 可在已有方块碰撞路径上追加实体阻挡判定。
 
 ## 治疗来源与流血
 
@@ -42,4 +48,4 @@ cd CubeTale/Core
 
 Windows PowerShell 中将 `./gradlew` 换成 `.\gradlew.bat`。在同一目录运行 `./gradlew -PcubeTaleSuite exportPlayableMods` 可导出包含联动的 12 个 JAR。运行 `exportMinimumMods` 可另取最低配置。
 
-单独克隆本仓库也能执行 `./gradlew :assemble`，产物为 `build/libs/cube_tale_magic_lib-0.1.13.jar`。调试指令、测试法术和自动检查分属开发源集，不打入正式包。Gradle Wrapper 的许可见 [第三方说明](THIRD_PARTY.md)。
+单独克隆本仓库也能执行 `./gradlew :assemble`，产物为 `build/libs/cube_tale_magic_lib-0.1.14.jar`。调试指令、测试法术和自动检查分属开发源集，不打入正式包。Gradle Wrapper 的许可见 [第三方说明](THIRD_PARTY.md)。

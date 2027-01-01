@@ -213,6 +213,13 @@ neoForge {
             gameDirectory = file('runs/handheld-study-smoke')
             systemProperty 'ctml.handheldStudySmoke', 'true'
         }
+        wovenArmorSmokeClient {
+            client()
+            sourceSet = sourceSets.smokeTest
+            gameDirectory = file('runs/woven-armor-smoke')
+            systemProperty 'ctml.wovenArmorSmoke', 'true'
+            programArguments.addAll('--width', '1440', '--height', '810')
+        }
         manaSmokeClient {
             client()
             sourceSet = sourceSets.smokeTest
@@ -306,6 +313,7 @@ tasks.named('runDamageSmokeClient').configure {
         runSpellSmokeClient: 'runs/spell-smoke/spell-smoke-report.json',
         runChantCancelSmokeClient: 'runs/chant-cancel-smoke/chant-cancel-smoke-report.json',
         runSpellChargeSmokeClient: 'runs/spell-charges/spell-smoke-report.json',
+        runWovenArmorSmokeClient: 'runs/woven-armor-smoke/woven-armor-report.json',
         runManaSmokeClient: 'runs/mana-smoke/mana-smoke-report.json',
         runIndicatorSmokeClient: 'runs/indicator-smoke/indicator-smoke-report.json',
         runJadeTooltipSmokeClient: 'runs/jade-tooltip-smoke/jade-tooltip-smoke-report.json',

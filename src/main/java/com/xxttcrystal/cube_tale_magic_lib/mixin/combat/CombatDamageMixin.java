@@ -1,6 +1,7 @@
 package com.xxttcrystal.cube_tale_magic_lib.mixin.combat;
 
 import com.xxttcrystal.cube_tale_magic_lib.combat.CombatPipeline;
+import com.xxttcrystal.cube_tale_magic_lib.item.WovenArmor;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,7 +28,8 @@ public abstract class CombatDamageMixin {
     private void cubeMagic$armorPenetration(Args args) {
         LivingEntity target = args.get(0);
         DamageSource source = args.get(2);
-        args.set(3, CombatPipeline.effectiveArmor(target, source, args.get(3), false));
+        float armor = WovenArmor.armorForHit(target, args.get(3));
+        args.set(3, CombatPipeline.effectiveArmor(target, source, armor, false));
         args.set(4, CombatPipeline.effectiveArmor(target, source, args.get(4), true));
     }
 }

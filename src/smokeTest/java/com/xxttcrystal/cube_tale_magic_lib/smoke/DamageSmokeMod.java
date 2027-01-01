@@ -128,6 +128,10 @@ public final class DamageSmokeMod {
             new SpellSmokeClient();
             return;
         }
+        if (Boolean.getBoolean("ctml.wovenArmorSmoke")) {
+            new WovenArmorSmokeClient();
+            return;
+        }
         if (Boolean.getBoolean("ctml.manaSmoke")) {
             new ManaSmokeClient();
             return;

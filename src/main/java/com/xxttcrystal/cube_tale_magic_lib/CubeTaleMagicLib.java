@@ -66,6 +66,7 @@ public final class CubeTaleMagicLib {
         com.xxttcrystal.cube_tale_magic_lib.spell.cast.BraceletModeInput.register(modEventBus);
         com.xxttcrystal.cube_tale_magic_lib.spell.knowledge.StudyNetwork.register(modEventBus);
         com.xxttcrystal.cube_tale_magic_lib.registry.ModItems.register(modEventBus);
+        com.xxttcrystal.cube_tale_magic_lib.item.WovenArmor.register(modEventBus);
         com.xxttcrystal.cube_tale_magic_lib.item.Spears.register(modEventBus);
         com.xxttcrystal.cube_tale_magic_lib.item.SpellBookEditing.register(modEventBus);
         com.xxttcrystal.cube_tale_magic_lib.registry.ModBlocks.register(modEventBus);
